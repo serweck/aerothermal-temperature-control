@@ -2,7 +2,16 @@
 #  OJO: los dos generic_thermostat de abajo NO viven en este fichero.
 #  En la instalacion real son *helpers de UI* (config entries
 #  01KXAJ6GXFXPA3M906940M5H62 y 01KXAJ8CQQTF42H568DV4M7B4N). Lo de abajo
-#  copia su configuracion real, comprobada el 2026-10-17.
+#  copia su configuracion real, comprobada el 2026-11-23.
+#
+#  Sensor de la zona: sensor.temperatura_termostato_estable (helper
+#  Estadistica, config entry 01M83VWVVZN0DNJECCV4BW8P3J): average_step de
+#  sensor.temperatura_termostato en 5 min, sampling_size 200,
+#  keep_last_sample, precision 2. La media de las plantas (min_max) publica
+#  valores falsos durante milisegundos al arrancar HA, mientras los 12
+#  sensores Zigbee aparecen uno a uno (el 23-11 un 21,45 encendio la bomba
+#  con la casa a 22,3). La media ponderada por tiempo los anula y recupera
+#  su historial del recorder al arrancar.
 #
 #  La temperatura de cada preset se cambia desde la tarjeta (ajustando con
 #  el preset marcado, v1.6.0+) o en Ayudantes > el termostato > Opciones;
@@ -24,7 +33,7 @@ climate:
     name: Suelo Radiante Calor
     unique_id: suelo_radiante_calor
     heater: switch.socket_garaje_aerotermia_bomba
-    target_sensor: sensor.temperatura_termostato
+    target_sensor: sensor.temperatura_termostato_estable
     ac_mode: false            # calienta: bomba ON cuando T < objetivo
     min_temp: 15
     max_temp: 28
@@ -33,7 +42,7 @@ climate:
     min_cycle_duration:
       minutes: 10             # protege la bomba de ciclos cortos
     away_temp: 15             # Fuera
-    comfort_temp: 22          # Confort
+    comfort_temp: 22.5        # Confort
     eco_temp: 20              # Eco (noche, modos automaticos)
 
   # ─────────── FRIO (verano) ───────────
@@ -41,7 +50,7 @@ climate:
     name: Suelo Radiante Frio
     unique_id: suelo_radiante_frio
     heater: switch.socket_garaje_aerotermia_bomba
-    target_sensor: sensor.temperatura_termostato
+    target_sensor: sensor.temperatura_termostato_estable
     ac_mode: true             # enfria: bomba ON cuando T > objetivo
     min_temp: 20
     max_temp: 30
