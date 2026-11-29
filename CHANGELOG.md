@@ -4,6 +4,18 @@ Todas las versiones notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/) y
 [SemVer](https://semver.org/lang/es/).
 
+## [1.14.0] - 2026-11-29
+
+### Anadido
+- **Consumo en la tarjeta**, como en la del jacuzzi: `water_power` (potencia de la aerotermia) y `pump_power` (de la
+  bomba del suelo), opcionales y tambien en el editor visual. La cabecera muestra la suma de los dos (`64 W`,
+  `1,85 kW`) y al tocarla abre el historico; al desplegar «Motor / Impulsión» sale cada uno por separado.
+
+### Corregido
+- **El motor salia siempre «en reposo»** con el LG trabajando: el LG no da `hvac_action` y su estado es `heat` tambien
+  parado. Con `water_power`, el motor cuenta como activo con un consumo de 300 W o mas (`water_power_on`); por debajo
+  el LG esta en reposo o solo mueve el agua con su bomba interna (100-200 W).
+
 ## [1.13.0] - 2026-11-19
 
 ### Cambiado

@@ -15,6 +15,7 @@ interface HaEntity {
   attributes: Record<string, any>;
 }
 import { CARD_TAG, CARD_VERSION } from "./const";
+import { DEFAULT_WATER_POWER_ON, formatPower, motorActive, totalPower, wattsOf } from "./power";
 import "./editor";
 
 /* eslint-disable no-console */
@@ -112,6 +113,8 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
       water_rest_target: "input_number.aerotermia_objetivo_agua_reposo",
       current_sensor: "sensor.temperatura_termostato",
       pump_switch: "switch.socket_garaje_aerotermia_bomba",
+      pump_power: "sensor.socket_garaje_aerotermia_bomba_power",
+      water_power: "sensor.power_metter_01_power_a",
       inertia_sensor: "",
       lock_entity: "input_boolean.bloquear_termostato",
       auto_mode_automations: [
@@ -293,6 +296,7 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     return html`
       <ha-card style="--accent:${this.accentColor}">
         <div class="header">
+          ${this._renderPower()}
           <span class="title">${this.config.name ?? "Aerotermia"}</span>
           ${this._renderLock()}
         </div>
@@ -417,6 +421,32 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     </button>`;
   }
 
+  /** Vatios de la aerotermia (water_power) o null. */
+  private get waterWatts(): number | null {
+    const id = this.config.water_power;
+    return id ? wattsOf(this.hass.states[id]?.state) : null;
+  }
+
+  /** Vatios de la bomba del suelo (pump_power) o null. */
+  private get pumpWatts(): number | null {
+    const id = this.config.pump_power;
+    return id ? wattsOf(this.hass.states[id]?.state) : null;
+  }
+
+  /** Consumo total (aerotermia + bomba del suelo) en la cabecera, como en el jacuzzi. */
+  private _renderPower(): TemplateResult | typeof nothing {
+    const total = totalPower(this.waterWatts, this.pumpWatts);
+    if (total === null) return nothing;
+    const open = this.config.water_power || this.config.pump_power;
+    return html`<button
+      class="power"
+      title="Consumo ahora: aerotermia + bomba del suelo (el detalle, al desplegar el motor)"
+      @click=${() => this._openMoreInfo(open)}
+    >
+      <ha-icon icon="mdi:flash"></ha-icon>${formatPower(total)}
+    </button>`;
+  }
+
   private _renderOff(current: unknown): TemplateResult {
     return html`
       <ha-card class="compact" style="--accent:${this.accentColor}">
@@ -456,7 +486,7 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
         ? this.hass.states[this.config.inertia_sensor].state
         : lg.attributes.current_temperature;
     const lgAction = (lg.attributes.hvac_action as string) ?? lg.state;
-    const lgActive = lgAction === "heating" || lgAction === "cooling";
+    const lgActive = motorActive(lgAction, this.waterWatts, this.config.water_power_on ?? DEFAULT_WATER_POWER_ON);
     const pump = this.config.pump_switch
       ? this.hass.states[this.config.pump_switch]
       : undefined;
@@ -557,13 +587,34 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
             </span>
           </div>
         </div>
+        ${this.waterWatts !== null
+          ? html`<div class="row">
+              <span class="label">Consumo aerotermia</span>
+              <span
+                class="value-num clickable"
+                title="Ver histórico"
+                @click=${() => this._openMoreInfo(this.config.water_power)}
+                >${formatPower(this.waterWatts)}</span
+              >
+            </div>`
+          : nothing}
         ${pump
           ? html`<div class="row">
               <span class="label">Bomba suelo</span>
-              <span class="chip ${pumpOn ? "on" : ""}">
-                <ha-icon icon="mdi:pump"></ha-icon>
-                ${pumpOn ? "en marcha" : "parada"}
-              </span>
+              <div class="row-right">
+                ${this.pumpWatts !== null
+                  ? html`<span
+                      class="value-num clickable"
+                      title="Ver histórico"
+                      @click=${() => this._openMoreInfo(this.config.pump_power)}
+                      >${formatPower(this.pumpWatts)}</span
+                    >`
+                  : nothing}
+                <span class="chip ${pumpOn ? "on" : ""}">
+                  <ha-icon icon="mdi:pump"></ha-icon>
+                  ${pumpOn ? "en marcha" : "parada"}
+                </span>
+              </div>
             </div>`
           : nothing}
     `;
@@ -875,6 +926,25 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
       text-align: center;
       padding: 4px 0 0;
       min-height: 28px;
+    }
+    .power {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 32px;
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+      color: var(--secondary-text-color);
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .power ha-icon {
+      --mdc-icon-size: 16px;
     }
     .lock {
       position: absolute;

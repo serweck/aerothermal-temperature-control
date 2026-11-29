@@ -137,6 +137,8 @@ water_rest_target: input_number.aerotermia_objetivo_agua_reposo   # y en reposo 
 current_sensor: sensor.temperatura_termostato   # temp real del dial (recomendado)
 step: 0.5                 # salto de los botones + y − del dial (opcional)
 pump_switch: switch.socket_garaje_aerotermia_bomba
+pump_power: sensor.socket_garaje_aerotermia_bomba_power
+water_power: sensor.power_metter_01_power_a
 inertia_sensor: ""        # vacío -> usa current_temperature del LG
 lock_entity: input_boolean.bloquear_termostato  # candado de los modos automáticos
 auto_mode_automations:    # interruptor en el desplegable del motor (calor y frío)
@@ -167,6 +169,9 @@ También hay **editor visual** para los entity_id principales (presets y `show_m
 | `current_sensor` | — | Sensor de la zona para la temperatura real del dial. Recomendado: más fiable que el `current_temperature` del termostato (que puede no refrescar). |
 | `step` | — | Salto en °C de los botones `+`/`−` del dial (p. ej. `1`). Por defecto, el `target_temp_step` del termostato (0,5 si no lo declara). El arrastre del dial no cambia. |
 | `pump_switch` | — | Relé de la bomba (indicador). |
+| `pump_power` | — | Potencia de la bomba del suelo (W): suma en la cabecera y sale en la fila «Bomba suelo». |
+| `water_power` | — | Potencia de la aerotermia (W): suma en la cabecera, fila «Consumo aerotermia» y motor activo por consumo. |
+| `water_power_on` | `300` | W a partir de los que el motor cuenta como activo. |
 | `inertia_sensor` | — | Sensor de inercia; vacío usa `current_temperature` del LG. |
 | `lock_entity` | — | `input_boolean` que bloquea los modos automáticos; se muestra como candado arriba a la derecha. |
 | `auto_mode_automations` | — | Automatizaciones de los modos automáticos. En calor y en frío, el desplegable del motor muestra un interruptor que las enciende o apaga todas a la vez. |

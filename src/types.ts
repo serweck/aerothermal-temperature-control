@@ -33,6 +33,15 @@ export interface AerothermalCardConfig extends LovelaceCardConfig {
   current_sensor?: string;
   /** rele de la bomba de impulsion (opcional, solo indicador). */
   pump_switch?: string;
+  /** sensor de potencia de la aerotermia (W). Si se define, el motor cuenta como
+   *  activo con un consumo >= water_power_on, la cabecera muestra el consumo total
+   *  y el desplegable del motor el de la aerotermia. */
+  water_power?: string;
+  /** umbral en W para el motor activo (300 por defecto). */
+  water_power_on?: number;
+  /** sensor de potencia de la bomba del suelo (W): suma en la cabecera y sale en
+   *  la fila «Bomba suelo» del desplegable. */
+  pump_power?: string;
   /** sensor de inercia; vacio = usa current_temperature del LG. */
   inertia_sensor?: string;
   /** input_boolean que bloquea los modos automaticos: encendido, las

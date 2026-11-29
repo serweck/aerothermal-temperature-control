@@ -4,7 +4,13 @@
 #  01KXAJ6GXFXPA3M906940M5H62 y 01KXAJ8CQQTF42H568DV4M7B4N). Lo de abajo
 #  copia su configuracion real, comprobada el 2026-11-23.
 #
-#  Sensor de la zona: sensor.temperatura_termostato_estable (helper
+#  Sensor de la zona (desde el 29-11): sensor.temperatura_termostato_suelo, del
+#  paquete termostato_suelo.yaml de Paneles: copia la media estable pero no se
+#  actualiza los 3 primeros minutos tras arrancar HA, porque la media tambien
+#  publica valores intermedios mientras recupera su historial (el 29-11 un 21,12
+#  encendio la bomba con la casa a 21,95).
+#
+#  Media: sensor.temperatura_termostato_estable (helper
 #  Estadistica, config entry 01M83VWVVZN0DNJECCV4BW8P3J): average_step de
 #  sensor.temperatura_termostato en 5 min, sampling_size 200,
 #  keep_last_sample, precision 2. La media de las plantas (min_max) publica
@@ -33,7 +39,7 @@ climate:
     name: Suelo Radiante Calor
     unique_id: suelo_radiante_calor
     heater: switch.socket_garaje_aerotermia_bomba
-    target_sensor: sensor.temperatura_termostato_estable
+    target_sensor: sensor.temperatura_termostato_suelo
     ac_mode: false            # calienta: bomba ON cuando T < objetivo
     min_temp: 15
     max_temp: 28
@@ -50,7 +56,7 @@ climate:
     name: Suelo Radiante Frio
     unique_id: suelo_radiante_frio
     heater: switch.socket_garaje_aerotermia_bomba
-    target_sensor: sensor.temperatura_termostato_estable
+    target_sensor: sensor.temperatura_termostato_suelo
     ac_mode: true             # enfria: bomba ON cuando T > objetivo
     min_temp: 20
     max_temp: 30
