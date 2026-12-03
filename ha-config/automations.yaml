@@ -289,6 +289,10 @@
     - condition: state
       entity_id: input_boolean.modo_vacaciones
       state: "off"
+    # con el calor inteligente (paquete aerotermia_calor_inteligente.yaml de Paneles) el preset lo elige él
+    - condition: state
+      entity_id: input_boolean.aerotermia_calor_inteligente
+      state: "off"
     # Manual se respeta frente al horario (no frente a un cambio de modo)
     - condition: or
       conditions:
