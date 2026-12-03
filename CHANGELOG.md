@@ -4,6 +4,12 @@ Todas las versiones notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/) y
 [SemVer](https://semver.org/lang/es/).
 
+## [1.16.1] - 2026-12-03
+
+### Corregido
+- El botón **Manual** ya no lleva icono cuando solo los presets de `smart_presets` tienen icono: esos van en la fila
+  del calor inteligente y no cuentan para la fila de presets.
+
 ## [1.16.0] - 2026-12-03
 
 ### Cambiado

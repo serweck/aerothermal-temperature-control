@@ -835,11 +835,13 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
   }
 
   /** Presets del YAML (o los de serie) con Manual al final si no esta. Manual
-   *  lleva icono solo si los demas lo llevan, para no cambiar el alto de la fila. */
+   *  lleva icono solo si los demas de su fila lo llevan (los de smart_presets van
+   *  en la fila del calor inteligente y no cuentan), para no cambiar el alto. */
   private get presetList(): PresetItem[] {
     const list = this.config.presets ?? DEFAULT_PRESETS;
     if (list.some((p) => p.preset === MANUAL_PRESET.preset)) return list;
-    const manual = list.some((p) => p.icon)
+    const smartIds = this.smartPresetIds;
+    const manual = list.some((p) => p.icon && !smartIds.includes(p.preset))
       ? MANUAL_PRESET
       : { label: MANUAL_PRESET.label, preset: MANUAL_PRESET.preset };
     return [...list, manual];
