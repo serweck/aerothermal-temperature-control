@@ -177,6 +177,7 @@ También hay **editor visual** para los entity_id principales (presets y `show_m
 | `auto_mode_automations` | — | Automatizaciones de los modos automáticos. En calor y en frío, el desplegable del motor muestra un interruptor que las enciende o apaga todas a la vez. |
 | `smart_mode_entity` | — | `input_boolean` del calor inteligente (paquete `aerotermia_calor_inteligente.yaml` de Paneles). En calor, el desplegable del motor muestra su interruptor en lugar del de los modos automáticos, y la cabecera un icono de placa solar cuando está encendido. |
 | `smart_mode_label` | `Calor inteligente` | Etiqueta de ese interruptor. |
+| `smart_presets` | — | Presets que elige el calor inteligente (p. ej. `home`, `sleep`, `activity`): salen como indicadores junto a su interruptor y no en la fila de presets. Con el calor inteligente encendido, elegir otro preset o mover el dial lo apaga. |
 | `name` | — | Título de la tarjeta. |
 | `presets` | — | Lista `{label, preset[, icon]}`, en el desplegable del motor. Por defecto Fuera/Confort/Eco/En Casa/Dormir; solo se muestran los que el termostato activo tiene en `preset_modes`. Si la lista no incluye `preset: none`, se añade **Manual** al final. El icono también marca el preset puesto en la línea plegada. |
 | `show_modes` | — | Subconjunto de `off`, `cool`, `heat`, `auto`. |

@@ -57,6 +57,9 @@ export interface AerothermalCardConfig extends LovelaceCardConfig {
   smart_mode_entity?: string;
   /** etiqueta del interruptor del calor inteligente («Calor inteligente» por defecto). */
   smart_mode_label?: string;
+  /** presets que elige el calor inteligente (p. ej. home, sleep, activity): salen como indicadores en la fila del
+   *  interruptor y no en la fila de presets, que queda para los que se eligen a mano. */
+  smart_presets?: string[];
   /** salto de los botones + y - del dial en °C; vacio = target_temp_step
    *  del termostato (0,5 si no lo declara). El arrastre no cambia. */
   step?: number;

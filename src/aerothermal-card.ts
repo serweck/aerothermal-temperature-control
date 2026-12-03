@@ -44,6 +44,10 @@ const DEFAULT_PRESETS: PresetItem[] = [
 
 /** preset_mode "none" del generic_thermostat: objetivo puesto a mano que no
  *  coincide con ningun preset. Se anade al final si el YAML no lo lista. */
+/** Espera tras apagar el calor inteligente para que su automatizacion de apagado ponga Valle antes de mandar lo
+ *  elegido a mano. */
+const SMART_RELEASE_MS = 1500;
+
 const MANUAL_PRESET: PresetItem = { label: "Manual", preset: "none", icon: "mdi:hand-back-right" };
 
 const MODE_META: Record<string, { icon: string; label: string; option: string }> = {
@@ -631,6 +635,26 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     return this.hass.states[id] as HaEntity | undefined;
   }
 
+  /** Presets que elige el calor inteligente; solo cuentan con `smart_mode_entity`. */
+  private get smartPresetIds(): string[] {
+    return this.config.smart_mode_entity ? this.config.smart_presets ?? [] : [];
+  }
+
+  private get smartPresetItems(): PresetItem[] {
+    const ids = this.smartPresetIds;
+    return ids.map((id) => this.presetList.find((p) => p.preset === id) ?? { label: id, preset: id });
+  }
+
+  /** Con el calor inteligente encendido, elegir a mano (preset propio o dial) lo apaga: si no, en el siguiente
+   *  cambio de periodo volveria a poner Valle, Mantener o Sol. Primero se apaga y se espera a que la automatizacion
+   *  de apagado de Paneles ponga Valle; despues se manda lo elegido, que queda por encima. */
+  private async _releaseSmartMode(): Promise<void> {
+    const smart = this.smartMode;
+    if (smart?.state !== "on") return;
+    await this.hass.callService("input_boolean", "turn_off", { entity_id: smart.entity_id });
+    await new Promise((r) => setTimeout(r, SMART_RELEASE_MS));
+  }
+
   private get smartLabel(): string {
     return this.config.smart_mode_label || "Calor inteligente";
   }
@@ -668,15 +692,27 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     if (this.config.smart_mode_entity) {
       const smart = this.smartMode;
       if (!smart) return nothing;
-      return html`<div class="row">
+      const on = smart.state === "on";
+      const active = this.activeThermostat?.attributes.preset_mode as string | undefined;
+      const chips = this.smartPresetItems;
+      return html`<div class="row smart-row">
         <span class="label">${this.smartLabel}</span>
+        <div class="row-right">
+          ${chips.map(
+            (p) => html`<span
+              class="chip ${on && active === p.preset ? "on" : ""} ${on ? "" : "dim"}"
+              title=${p.label}
+              >${p.icon ? html`<ha-icon icon=${p.icon}></ha-icon>` : nothing}${p.label}</span
+            >`
+          )}
         <ha-switch
-          .checked=${smart.state === "on"}
+          .checked=${on}
           @change=${(e: Event) =>
             this.hass.callService("input_boolean", (e.target as HTMLInputElement).checked ? "turn_on" : "turn_off", {
               entity_id: smart.entity_id,
             })}
         ></ha-switch>
+        </div>
       </div>`;
     }
     const autos = this.autoModes;
@@ -706,7 +742,8 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     const supported = this.hass.states[this.activeThermostatId]?.attributes
       .preset_modes as string[] | undefined;
     if (!supported) return nothing;
-    const presets = this.presetList.filter((p) => supported.includes(p.preset));
+    const smartIds = this.smartPresetIds;
+    const presets = this.presetList.filter((p) => supported.includes(p.preset) && !smartIds.includes(p.preset));
     // Solo Manual no es una eleccion: sin presets de verdad no hay fila.
     if (!presets.some((p) => p.preset !== MANUAL_PRESET.preset)) return nothing;
     if (!presets.length) return nothing;
@@ -785,11 +822,13 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
    *  con la temperatura de uno lo marca, y si no queda en "none" (Manual). */
   private _setTarget(temp: number): void {
     this._pendingTemp = temp;
-    this.hass
-      .callService("climate", "set_temperature", {
-        entity_id: this.activeThermostatId,
-        temperature: temp,
-      })
+    this._releaseSmartMode()
+      .then(() =>
+        this.hass.callService("climate", "set_temperature", {
+          entity_id: this.activeThermostatId,
+          temperature: this._pendingTemp ?? temp,
+        })
+      )
       .catch(() => {
         if (this._pendingTemp === temp) this._pendingTemp = null;
       });
@@ -840,10 +879,11 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
       });
     }
   }
-  private _setPreset(preset: string): void {
+  private async _setPreset(preset: string): Promise<void> {
     if (this.isOff) return;
     this._pendingTemp = null;
-    this.hass.callService("climate", "set_preset_mode", {
+    if (!this.smartPresetIds.includes(preset)) await this._releaseSmartMode();
+    await this.hass.callService("climate", "set_preset_mode", {
       entity_id: this.activeThermostatId,
       preset_mode: preset,
     });
@@ -1294,6 +1334,14 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     .chip.on {
       background: var(--accent);
       color: #fff;
+    }
+    .chip.dim {
+      opacity: 0.45;
+    }
+    .smart-row .row-right {
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     /* PRESETS */

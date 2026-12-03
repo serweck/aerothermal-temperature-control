@@ -4,6 +4,15 @@ Todas las versiones notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/) y
 [SemVer](https://semver.org/lang/es/).
 
+## [1.16.0] - 2026-12-03
+
+### Cambiado
+- **Presets del calor inteligente junto a su interruptor** (`smart_presets`, p. ej. `[home, sleep, activity]`): salen
+  como indicadores en la fila «Calor inteligente» (resaltado el que esta puesto) y la fila de presets queda para los
+  que se eligen a mano (Fuera, Confort, Eco, Manual).
+- **Elegir a mano apaga el calor inteligente:** con el interruptor encendido, pulsar un preset propio o mover el dial
+  lo apaga primero y despues aplica lo elegido (si no, en el siguiente cambio de periodo volvia a Valle, Mantener o Sol).
+
 ## [1.15.0] - 2026-12-03
 
 ### Anadido
