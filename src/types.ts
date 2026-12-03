@@ -51,6 +51,12 @@ export interface AerothermalCardConfig extends LovelaceCardConfig {
    *  en calor y frio). En calor y frio, el desplegable del motor muestra un
    *  interruptor que las enciende o apaga todas a la vez. */
   auto_mode_automations?: string[];
+  /** input_boolean del calor inteligente (paquete aerotermia_calor_inteligente.yaml de Paneles): en calor, el
+   *  desplegable del motor muestra un interruptor que lo enciende o apaga y la cabecera un icono cuando esta
+   *  encendido. Con esta opcion no se muestra la fila de `auto_mode_automations`. */
+  smart_mode_entity?: string;
+  /** etiqueta del interruptor del calor inteligente («Calor inteligente» por defecto). */
+  smart_mode_label?: string;
   /** salto de los botones + y - del dial en °C; vacio = target_temp_step
    *  del termostato (0,5 si no lo declara). El arrastre no cambia. */
   step?: number;

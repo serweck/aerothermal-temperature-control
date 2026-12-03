@@ -4,6 +4,14 @@ Todas las versiones notables de este proyecto se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/) y
 [SemVer](https://semver.org/lang/es/).
 
+## [1.15.0] - 2026-12-03
+
+### Anadido
+- **Interruptor del calor inteligente** (`smart_mode_entity`, un `input_boolean`; etiqueta en `smart_mode_label`,
+  «Calor inteligente» por defecto; tambien en el editor visual). En calor, el desplegable del motor muestra ese
+  interruptor en lugar de «Modos automáticos» y la cabecera un icono de placa solar cuando esta encendido. Lo usa el
+  paquete `aerotermia_calor_inteligente.yaml` de Paneles (presets Valle, Mantener y Sol). Sin la opcion, todo igual.
+
 ## [1.14.0] - 2026-11-29
 
 ### Anadido

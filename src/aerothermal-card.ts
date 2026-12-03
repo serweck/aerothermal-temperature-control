@@ -624,7 +624,28 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
     return autos.length > 0 && autos.every((a) => a.state === "on");
   }
 
+  /** input_boolean del calor inteligente, solo en calor y si existe en HA. */
+  private get smartMode(): HaEntity | undefined {
+    const id = this.config.smart_mode_entity;
+    if (!id || !this.isHeat) return undefined;
+    return this.hass.states[id] as HaEntity | undefined;
+  }
+
+  private get smartLabel(): string {
+    return this.config.smart_mode_label || "Calor inteligente";
+  }
+
   private _renderAutoStatus(): TemplateResult | typeof nothing {
+    if (this.config.smart_mode_entity) {
+      const smart = this.smartMode;
+      if (!smart) return nothing;
+      const on = smart.state === "on";
+      return html`<ha-icon
+        class="status ${on ? "on" : ""}"
+        title=${`${this.smartLabel} ${on ? "activado" : "desactivado"}`}
+        icon="mdi:solar-power-variant"
+      ></ha-icon>`;
+    }
     const autos = this.autoModes;
     if (!autos.length) return nothing;
     const on = this._autoModesOn(autos);
@@ -644,6 +665,20 @@ export class AerothermalCard extends LitElement implements LovelaceCard {
   }
 
   private _renderAutoRow(): TemplateResult | typeof nothing {
+    if (this.config.smart_mode_entity) {
+      const smart = this.smartMode;
+      if (!smart) return nothing;
+      return html`<div class="row">
+        <span class="label">${this.smartLabel}</span>
+        <ha-switch
+          .checked=${smart.state === "on"}
+          @change=${(e: Event) =>
+            this.hass.callService("input_boolean", (e.target as HTMLInputElement).checked ? "turn_on" : "turn_off", {
+              entity_id: smart.entity_id,
+            })}
+        ></ha-switch>
+      </div>`;
+    }
     const autos = this.autoModes;
     if (!autos.length) return nothing;
     const on = this._autoModesOn(autos);

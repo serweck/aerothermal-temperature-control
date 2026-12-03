@@ -45,6 +45,8 @@ const SCHEMA = [
     name: "auto_mode_automations",
     selector: { entity: { domain: "automation", multiple: true } },
   },
+  { name: "smart_mode_entity", selector: { entity: { domain: "input_boolean" } } },
+  { name: "smart_mode_label", selector: { text: {} } },
 ];
 
 const LABELS: Record<string, string> = {
@@ -64,6 +66,8 @@ const LABELS: Record<string, string> = {
   inertia_sensor: "Sensor de inercia (opcional)",
   lock_entity: "Bloqueo de los modos automaticos (input_boolean, opcional)",
   auto_mode_automations: "Automatizaciones de los modos automaticos (calor y frio, opcional)",
+  smart_mode_entity: "Calor inteligente (input_boolean, opcional; sustituye a los modos automaticos)",
+  smart_mode_label: "Etiqueta del calor inteligente (opcional)",
 };
 
 @customElement(EDITOR_TAG)
